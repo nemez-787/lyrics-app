@@ -628,15 +628,15 @@
 
   <!-- Modal: Artist Add / Edit -->
   <div id="artistModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-    <div class="glass-card w-full max-w-md rounded-2xl border border-slate-800 p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-5">
+    <div class="glass-card w-full max-w-lg rounded-2xl border border-slate-800 p-6 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between mb-4 shrink-0">
         <h3 id="artistModalHeader" class="text-lg font-bold text-white"></h3>
         <button onclick="closeModal('artistModal')" class="text-slate-400 hover:text-white">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
       <input type="hidden" id="artistEditId">
-      <div class="space-y-4">
+      <div class="space-y-4 overflow-y-auto pr-1 touch-scroll">
         <div>
           <label class="block text-xs font-medium text-slate-400 mb-1" data-i18n="artistNameLabel">Имя исполнителя / Группы</label>
           <input type="text" id="artistNameInput" placeholder="Например: Megadeth" data-i18n-placeholder="artistNamePlaceholder" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
@@ -645,8 +645,42 @@
           <label class="block text-xs font-medium text-slate-400 mb-1" data-i18n="artistImageLabel">URL Изображения / Логотипа</label>
           <input type="text" id="artistImageInput" placeholder="https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
         </div>
+
+        <!-- Artist Header Banner Editor -->
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-panorama text-blue-400 text-xs"></i>
+              <span data-i18n="bannerLabel">Шапка (баннер) страницы</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <label class="bg-blue-600/90 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 active:scale-95 whitespace-nowrap">
+                <i class="fa-solid fa-upload text-[10px]"></i>
+                <span data-i18n="uploadBannerBtn">Загрузить фото</span>
+                <input type="file" id="artistBannerFileInput" accept="image/*" class="hidden" onchange="handleBannerFileSelect(event, 'artist')">
+              </label>
+              <button type="button" onclick="clearBannerInput('artist')" class="bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-medium transition border border-slate-700 whitespace-nowrap" data-i18n="clearBannerBtn">
+                Удалить
+              </button>
+            </div>
+          </div>
+          <input type="text" id="artistBannerInput" placeholder="https://... или загрузите картинку" data-i18n-placeholder="bannerUrlPlaceholder" oninput="updateBannerPreview('artist')" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+          <input type="hidden" id="artistBannerPositionInput" value="center">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-400" data-i18n="bannerAlignLabel">Позиция:</span>
+            <div class="inline-flex items-center p-0.5 bg-slate-950 rounded-lg border border-slate-800">
+              <button type="button" data-banner-pos-btn="artist:top" onclick="setBannerPosition('artist', 'top')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition" data-i18n="bannerAlignTop">Верх</button>
+              <button type="button" data-banner-pos-btn="artist:center" onclick="setBannerPosition('artist', 'center')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition" data-i18n="bannerAlignCenter">Центр</button>
+              <button type="button" data-banner-pos-btn="artist:bottom" onclick="setBannerPosition('artist', 'bottom')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition" data-i18n="bannerAlignBottom">Низ</button>
+            </div>
+          </div>
+          <div id="artistBannerPreviewBox" class="hidden relative w-full h-24 rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950">
+            <img id="artistBannerPreviewImg" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent"></div>
+          </div>
+        </div>
       </div>
-      <div class="flex justify-end gap-3 mt-6">
+      <div class="flex justify-end gap-3 mt-5 pt-3 border-t border-slate-800 shrink-0">
         <button onclick="closeModal('artistModal')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-sm font-medium transition" data-i18n="cancelBtn">Отмена</button>
         <button onclick="saveArtist()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition" data-i18n="saveBtn">Сохранить</button>
       </div>
@@ -682,6 +716,41 @@
           <label class="block text-xs font-medium text-slate-400 mb-1" data-i18n="albumCoverLabel">URL Обложки альбома</label>
           <input type="text" id="albumCoverInput" placeholder="https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
         </div>
+
+        <!-- Album Header Banner Editor -->
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-panorama text-indigo-400 text-xs"></i>
+              <span data-i18n="bannerLabel">Шапка (баннер) страницы</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <label class="bg-indigo-600/90 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 active:scale-95 whitespace-nowrap">
+                <i class="fa-solid fa-upload text-[10px]"></i>
+                <span data-i18n="uploadBannerBtn">Загрузить фото</span>
+                <input type="file" id="albumBannerFileInput" accept="image/*" class="hidden" onchange="handleBannerFileSelect(event, 'album')">
+              </label>
+              <button type="button" onclick="clearBannerInput('album')" class="bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-medium transition border border-slate-700 whitespace-nowrap" data-i18n="clearBannerBtn">
+                Удалить
+              </button>
+            </div>
+          </div>
+          <input type="text" id="albumBannerInput" placeholder="https://... или загрузите картинку" data-i18n-placeholder="bannerUrlPlaceholder" oninput="updateBannerPreview('album')" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+          <input type="hidden" id="albumBannerPositionInput" value="center">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-400" data-i18n="bannerAlignLabel">Позиция:</span>
+            <div class="inline-flex items-center p-0.5 bg-slate-950 rounded-lg border border-slate-800">
+              <button type="button" data-banner-pos-btn="album:top" onclick="setBannerPosition('album', 'top')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition" data-i18n="bannerAlignTop">Верх</button>
+              <button type="button" data-banner-pos-btn="album:center" onclick="setBannerPosition('album', 'center')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition" data-i18n="bannerAlignCenter">Центр</button>
+              <button type="button" data-banner-pos-btn="album:bottom" onclick="setBannerPosition('album', 'bottom')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition" data-i18n="bannerAlignBottom">Низ</button>
+            </div>
+          </div>
+          <div id="albumBannerPreviewBox" class="hidden relative w-full h-24 rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950">
+            <img id="albumBannerPreviewImg" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent"></div>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-medium text-slate-400 mb-1 flex items-center justify-between">
             <span data-i18n="albumAuthorRatingLabel">Оценка автора (от 1.0 до 10.0)</span>
@@ -4056,6 +4125,126 @@
       }
     };
 
+    const BANNER_TRANSLATIONS = {
+      ru: {
+        bannerLabel: "Шапка (баннер) страницы",
+        bannerUrlPlaceholder: "https://... или загрузите картинку",
+        uploadBannerBtn: "Загрузить фото",
+        clearBannerBtn: "Удалить",
+        bannerAlignLabel: "Позиция:",
+        bannerAlignTop: "Верх",
+        bannerAlignCenter: "Центр",
+        bannerAlignBottom: "Низ",
+        bannerBtnShort: "Шапка",
+        bannerBtnTitle: "Добавить или изменить шапку (баннер)",
+        notifBannerLoaded: "Изображение шапки подготовлено",
+        notifBannerReadError: "Не удалось прочитать изображение"
+      },
+      en: {
+        bannerLabel: "Page Header Banner",
+        bannerUrlPlaceholder: "https://... or upload an image",
+        uploadBannerBtn: "Upload Photo",
+        clearBannerBtn: "Remove",
+        bannerAlignLabel: "Position:",
+        bannerAlignTop: "Top",
+        bannerAlignCenter: "Center",
+        bannerAlignBottom: "Bottom",
+        bannerBtnShort: "Banner",
+        bannerBtnTitle: "Add or edit header banner",
+        notifBannerLoaded: "Banner image ready",
+        notifBannerReadError: "Failed to read image file"
+      },
+      uk: {
+        bannerLabel: "Шапка (банер) сторінки",
+        bannerUrlPlaceholder: "https://... або завантажте картинку",
+        uploadBannerBtn: "Завантажити фото",
+        clearBannerBtn: "Видалити",
+        bannerAlignLabel: "Позиція:",
+        bannerAlignTop: "Верх",
+        bannerAlignCenter: "Центр",
+        bannerAlignBottom: "Низ",
+        bannerBtnShort: "Шапка",
+        bannerBtnTitle: "Додати або змінити шапку (банер)",
+        notifBannerLoaded: "Зображення шапки підготовлено",
+        notifBannerReadError: "Не вдалося прочитати зображення"
+      },
+      de: {
+        bannerLabel: "Seiten-Banner (Header)",
+        bannerUrlPlaceholder: "https://... oder Bild hochladen",
+        uploadBannerBtn: "Foto laden",
+        clearBannerBtn: "Entfernen",
+        bannerAlignLabel: "Position:",
+        bannerAlignTop: "Oben",
+        bannerAlignCenter: "Mitte",
+        bannerAlignBottom: "Unten",
+        bannerBtnShort: "Banner",
+        bannerBtnTitle: "Header-Banner hinzufügen oder ändern",
+        notifBannerLoaded: "Bannerbild vorbereitet",
+        notifBannerReadError: "Bild konnte nicht gelesen werden"
+      },
+      es: {
+        bannerLabel: "Banner de cabecera",
+        bannerUrlPlaceholder: "https://... o sube una imagen",
+        uploadBannerBtn: "Subir foto",
+        clearBannerBtn: "Quitar",
+        bannerAlignLabel: "Posición:",
+        bannerAlignTop: "Arriba",
+        bannerAlignCenter: "Centro",
+        bannerAlignBottom: "Abajo",
+        bannerBtnShort: "Banner",
+        bannerBtnTitle: "Añadir o editar banner de cabecera",
+        notifBannerLoaded: "Imagen de banner lista",
+        notifBannerReadError: "No se pudo leer la imagen"
+      },
+      pt: {
+        bannerLabel: "Banner de cabeçalho",
+        bannerUrlPlaceholder: "https://... ou envie uma imagem",
+        uploadBannerBtn: "Enviar foto",
+        clearBannerBtn: "Remover",
+        bannerAlignLabel: "Posição:",
+        bannerAlignTop: "Topo",
+        bannerAlignCenter: "Centro",
+        bannerAlignBottom: "Base",
+        bannerBtnShort: "Banner",
+        bannerBtnTitle: "Adicionar ou editar banner de cabeçalho",
+        notifBannerLoaded: "Imagem do banner pronta",
+        notifBannerReadError: "Falha ao ler a imagem"
+      },
+      fr: {
+        bannerLabel: "Bannière d'en-tête",
+        bannerUrlPlaceholder: "https://... ou importez une image",
+        uploadBannerBtn: "Importer",
+        clearBannerBtn: "Supprimer",
+        bannerAlignLabel: "Position :",
+        bannerAlignTop: "Haut",
+        bannerAlignCenter: "Centre",
+        bannerAlignBottom: "Bas",
+        bannerBtnShort: "Bannière",
+        bannerBtnTitle: "Ajouter ou modifier la bannière",
+        notifBannerLoaded: "Image de bannière prête",
+        notifBannerReadError: "Impossible de lire l'image"
+      },
+      pl: {
+        bannerLabel: "Baner nagłówka strony",
+        bannerUrlPlaceholder: "https://... lub wgraj obraz",
+        uploadBannerBtn: "Wgraj zdjęcie",
+        clearBannerBtn: "Usuń",
+        bannerAlignLabel: "Pozycja:",
+        bannerAlignTop: "Góra",
+        bannerAlignCenter: "Środek",
+        bannerAlignBottom: "Dół",
+        bannerBtnShort: "Baner",
+        bannerBtnTitle: "Dodaj lub zmień baner nagłówka",
+        notifBannerLoaded: "Obraz banera gotowy",
+        notifBannerReadError: "Nie udało się odczytać obrazu"
+      }
+    };
+    Object.keys(BANNER_TRANSLATIONS).forEach(lang => {
+      if (UI_TRANSLATIONS[lang]) {
+        Object.assign(UI_TRANSLATIONS[lang], BANNER_TRANSLATIONS[lang]);
+      }
+    });
+
     function t(key, vars = {}) {
       const dict = UI_TRANSLATIONS[currentSiteLang] || UI_TRANSLATIONS.ru;
       let str = dict[key];
@@ -5893,6 +6082,9 @@
 
       const app = document.getElementById("appContent");
 
+      const hasBanner = Boolean(artist.banner && String(artist.banner).trim());
+      const bannerPosClass = getBannerObjectPositionClass(artist.bannerPosition);
+
       let html = `
         <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-400 mb-6">
           <button onclick="showArtists()" class="hover:text-blue-400 transition flex items-center gap-1.5">
@@ -5902,33 +6094,43 @@
           <span class="text-slate-200 font-semibold">${escapeHtml(artist.name)}</span>
         </nav>
 
-        <div class="glass-card rounded-3xl p-5 sm:p-7 mb-8 flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-7 border border-slate-800 relative overflow-hidden">
-          <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden shrink-0 border-2 border-blue-500/50 shadow-2xl bg-slate-900">
-            <img src="${artist.image || FALLBACK_ARTIST_SVG}" alt="${escapeHtml(artist.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_ARTIST_SVG}'">
+        <div class="glass-card rounded-3xl ${hasBanner ? 'pt-20 sm:pt-36 px-5 pb-5 sm:px-7 sm:pb-7 bg-slate-950' : 'p-5 sm:p-7'} mb-8 flex flex-col sm:flex-row items-center sm:items-end gap-5 sm:gap-7 border border-slate-800 relative overflow-hidden shadow-2xl">
+          ${hasBanner ? `
+            <div class="absolute inset-0 pointer-events-none select-none overflow-hidden">
+              <img src="${escapeHtml(artist.banner)}" alt="${escapeHtml(artist.name)}" referrerpolicy="no-referrer" class="w-full h-full object-cover ${bannerPosClass}" onerror="this.style.display='none'">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/25"></div>
+              <div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/35 to-transparent"></div>
+            </div>
+          ` : ""}
+          <div class="relative z-10 w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden shrink-0 border-2 ${hasBanner ? 'border-white/25 ring-4 ring-slate-950/60' : 'border-blue-500/50'} shadow-2xl bg-slate-900">
+            <img src="${artist.image || FALLBACK_ARTIST_SVG}" alt="${escapeHtml(artist.name)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_ARTIST_SVG}'">
           </div>
-          <div class="flex-1 text-center sm:text-left">
+          <div class="relative z-10 flex-1 w-full text-center sm:text-left">
             <div class="flex flex-wrap items-center justify-center sm:justify-between gap-3">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">${escapeHtml(t("artistBadge"))}</span>
-                <h1 class="text-2xl sm:text-4xl font-black text-white mt-0.5 tracking-tight">${escapeHtml(artist.name)}</h1>
+                <span class="text-[11px] font-bold uppercase tracking-wider ${hasBanner ? 'text-blue-300 drop-shadow' : 'text-blue-400'}">${escapeHtml(t("artistBadge"))}</span>
+                <h1 class="${hasBanner ? 'text-3xl sm:text-5xl drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]' : 'text-2xl sm:text-4xl'} font-black text-white mt-0.5 tracking-tight">${escapeHtml(artist.name)}</h1>
               </div>
               ${isEditorMode ? `
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap justify-center">
                   <button onclick="openAlbumModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition shadow-md flex items-center gap-1.5 active:scale-95 whitespace-nowrap">
                     <i class="fa-solid fa-plus"></i> ${escapeHtml(t("addAlbumShort"))}
                   </button>
-                  <button onclick="openArtistModal('${artist.id}')" title="${escapeHtml(t("editGroupTitle"))}" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-slate-700">
+                  <button onclick="openArtistModal('${artist.id}', true)" title="${escapeHtml(t("bannerBtnTitle"))}" class="bg-slate-900/85 hover:bg-blue-600 text-blue-300 hover:text-white px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-blue-500/40 flex items-center gap-1.5 active:scale-95 whitespace-nowrap backdrop-blur-sm">
+                    <i class="fa-solid fa-panorama text-xs"></i> ${escapeHtml(t("bannerBtnShort"))}
+                  </button>
+                  <button onclick="openArtistModal('${artist.id}')" title="${escapeHtml(t("editGroupTitle"))}" class="bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-slate-700 backdrop-blur-sm">
                     <i class="fa-solid fa-pen"></i>
                   </button>
                 </div>
               ` : ""}
             </div>
-            <p class="text-xs sm:text-sm text-slate-400 mt-2 tabular-nums">
-              ${escapeHtml(t("inCollection"))} <span class="text-slate-200 font-semibold">${escapeHtml(tPlural(artistAlbums.length, "album"))}</span>
+            <p class="text-xs sm:text-sm ${hasBanner ? 'text-slate-200 drop-shadow' : 'text-slate-400'} mt-2 tabular-nums">
+              ${escapeHtml(t("inCollection"))} <span class="text-white font-semibold">${escapeHtml(tPlural(artistAlbums.length, "album"))}</span>
               • ${escapeHtml(tPlural(totalArtistTracks, "track"))}
               • ${escapeHtml(t("yearsRangeLabel"))} <span class="text-amber-400 font-mono">${uniqueArtistYears[0] || '—'} – ${uniqueArtistYears[uniqueArtistYears.length - 1] || '—'}</span>
             </p>
-            <div class="mt-4 p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-slate-900/90 to-indigo-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div class="mt-4 p-3 sm:p-4 rounded-2xl ${hasBanner ? 'bg-slate-950/85 backdrop-blur-md' : 'bg-gradient-to-r from-amber-500/10 via-slate-900/90 to-indigo-500/10'} border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 shadow-lg">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg border border-amber-500/30 shrink-0">
                   <i class="fa-solid fa-trophy"></i>
@@ -6106,6 +6308,9 @@
         if (isTrackFavorite(album.id, tr.title)) countFav++;
       });
 
+      const hasAlbumBanner = Boolean(album.banner && String(album.banner).trim());
+      const albumBannerPosClass = getBannerObjectPositionClass(album.bannerPosition);
+
       let html = `
         <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-400 mb-6">
           <button onclick="showArtists()" class="hover:text-blue-400 transition flex items-center gap-1.5">
@@ -6119,26 +6324,36 @@
           <span class="text-slate-200 font-semibold truncate max-w-[150px] sm:max-w-none">${escapeHtml(album.title)}</span>
         </nav>
 
-        <div class="glass-card rounded-3xl p-4 sm:p-7 mb-8 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-7 border border-slate-800">
-          <div class="w-32 h-32 sm:w-44 sm:h-44 rounded-2xl overflow-hidden shrink-0 shadow-2xl border border-slate-700 bg-slate-900">
-            <img src="${album.cover || FALLBACK_COVER_SVG}" alt="${escapeHtml(album.title)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_COVER_SVG}'">
+        <div class="glass-card rounded-3xl ${hasAlbumBanner ? 'pt-16 sm:pt-28 px-4 pb-4 sm:px-7 sm:pb-7 bg-slate-950' : 'p-4 sm:p-7'} mb-8 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-7 border border-slate-800 relative overflow-hidden shadow-2xl">
+          ${hasAlbumBanner ? `
+            <div class="absolute inset-0 pointer-events-none select-none overflow-hidden">
+              <img src="${escapeHtml(album.banner)}" alt="${escapeHtml(album.title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover ${albumBannerPosClass}" onerror="this.style.display='none'">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-950/30"></div>
+              <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/45 to-transparent"></div>
+            </div>
+          ` : ""}
+          <div class="relative z-10 w-32 h-32 sm:w-44 sm:h-44 rounded-2xl overflow-hidden shrink-0 shadow-2xl border ${hasAlbumBanner ? 'border-white/20 ring-4 ring-slate-950/60' : 'border-slate-700'} bg-slate-900">
+            <img src="${album.cover || FALLBACK_COVER_SVG}" alt="${escapeHtml(album.title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_COVER_SVG}'">
           </div>
-          <div class="flex-1 w-full text-center sm:text-left">
+          <div class="relative z-10 flex-1 w-full text-center sm:text-left">
             <div class="flex flex-wrap items-center justify-center sm:justify-between gap-3">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">${escapeHtml(t("albumBadge"))}</span>
-                <h1 class="text-2xl sm:text-3xl font-black text-white mt-0.5 tracking-tight">${escapeHtml(album.title)}</h1>
-                <p class="text-xs sm:text-sm text-slate-400 font-medium mt-1">${escapeHtml(t("artistLabel"))} <span class="text-slate-200 font-semibold">${escapeHtml(artist ? artist.name : '')}</span> • ${escapeHtml(t("yearLabelShort"))} <span class="text-amber-400 font-semibold tabular-nums">${escapeHtml(album.year || t("nA"))}</span></p>
+                <span class="text-[11px] font-bold uppercase tracking-wider ${hasAlbumBanner ? 'text-indigo-300 drop-shadow' : 'text-indigo-400'}">${escapeHtml(t("albumBadge"))}</span>
+                <h1 class="${hasAlbumBanner ? 'text-2xl sm:text-4xl drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]' : 'text-2xl sm:text-3xl'} font-black text-white mt-0.5 tracking-tight">${escapeHtml(album.title)}</h1>
+                <p class="text-xs sm:text-sm ${hasAlbumBanner ? 'text-slate-200 drop-shadow' : 'text-slate-400'} font-medium mt-1">${escapeHtml(t("artistLabel"))} <span class="text-white font-semibold">${escapeHtml(artist ? artist.name : '')}</span> • ${escapeHtml(t("yearLabelShort"))} <span class="text-amber-400 font-semibold tabular-nums">${escapeHtml(album.year || t("nA"))}</span></p>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="openQuickRateModal('${album.id}')" title="${escapeHtml(t("rateAlbumTitleAttr"))}" class="bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-md flex items-center gap-1.5 active:scale-95 border border-amber-500/30 tabular-nums whitespace-nowrap">
+              <div class="flex items-center gap-2 flex-wrap justify-center">
+                <button onclick="openQuickRateModal('${album.id}')" title="${escapeHtml(t("rateAlbumTitleAttr"))}" class="bg-amber-600/25 hover:bg-amber-600 text-amber-300 hover:text-white px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-md flex items-center gap-1.5 active:scale-95 border border-amber-500/40 tabular-nums whitespace-nowrap backdrop-blur-sm">
                   <i class="fa-solid fa-star text-xs"></i> <span>${ratings.average > 0 ? ratings.average + ' / 10' : escapeHtml(t("rateShort"))}</span>
                 </button>
                 ${isEditorMode ? `
                   <button onclick="openTrackModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition shadow-md flex items-center gap-1.5 active:scale-95 whitespace-nowrap">
                     <i class="fa-solid fa-plus"></i> ${escapeHtml(t("addSongShort"))}
                   </button>
-                  <button onclick="openAlbumModal('${album.id}')" title="${escapeHtml(t("editAlbumTitle"))}" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-slate-700">
+                  <button onclick="openAlbumModal('${album.id}', true)" title="${escapeHtml(t("bannerBtnTitle"))}" class="bg-slate-900/85 hover:bg-indigo-600 text-indigo-300 hover:text-white px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-indigo-500/40 flex items-center gap-1.5 active:scale-95 whitespace-nowrap backdrop-blur-sm">
+                    <i class="fa-solid fa-panorama text-xs"></i> ${escapeHtml(t("bannerBtnShort"))}
+                  </button>
+                  <button onclick="openAlbumModal('${album.id}')" title="${escapeHtml(t("editAlbumTitle"))}" class="bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-slate-700 backdrop-blur-sm">
                     <i class="fa-solid fa-pen"></i>
                   </button>
                 ` : ""}
@@ -6146,7 +6361,7 @@
             </div>
 
             <!-- Unlimited Genre Tags Bar -->
-            <div class="mt-4 p-3 rounded-2xl bg-slate-900/75 border border-slate-800/90 text-left space-y-2">
+            <div class="mt-4 p-3 rounded-2xl ${hasAlbumBanner ? 'bg-slate-950/80 backdrop-blur-md' : 'bg-slate-900/75'} border border-slate-800/90 text-left space-y-2">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
                   <i class="fa-solid fa-tags text-emerald-400 text-[11px]"></i>
@@ -7642,19 +7857,135 @@
       updateTrackModalTranslationLabel();
     }
 
-    function openArtistModal(artistId = null) {
+    function getBannerObjectPositionClass(pos) {
+      if (pos === "top") return "object-top";
+      if (pos === "bottom") return "object-bottom";
+      return "object-center";
+    }
+
+    function setBannerPosition(kind, pos) {
+      const normalized = (pos === "top" || pos === "bottom") ? pos : "center";
+      const hiddenInput = document.getElementById(kind === "artist" ? "artistBannerPositionInput" : "albumBannerPositionInput");
+      if (hiddenInput) hiddenInput.value = normalized;
+      ["top", "center", "bottom"].forEach(p => {
+        const btn = document.querySelector(`[data-banner-pos-btn="${kind}:${p}"]`);
+        if (!btn) return;
+        const activeColor = kind === "artist" ? "bg-blue-600 text-white shadow-sm" : "bg-indigo-600 text-white shadow-sm";
+        btn.className = `px-2.5 py-1 rounded-md text-[11px] font-medium transition ${p === normalized ? activeColor : "text-slate-400 hover:text-white"}`;
+      });
+      updateBannerPreview(kind);
+    }
+
+    function updateBannerPreview(kind) {
+      const urlInput = document.getElementById(kind === "artist" ? "artistBannerInput" : "albumBannerInput");
+      const posInput = document.getElementById(kind === "artist" ? "artistBannerPositionInput" : "albumBannerPositionInput");
+      const box = document.getElementById(kind === "artist" ? "artistBannerPreviewBox" : "albumBannerPreviewBox");
+      const img = document.getElementById(kind === "artist" ? "artistBannerPreviewImg" : "albumBannerPreviewImg");
+      if (!urlInput || !box || !img) return;
+
+      const val = urlInput.value.trim();
+      if (!val) {
+        box.classList.add("hidden");
+        img.removeAttribute("src");
+        return;
+      }
+
+      const posClass = getBannerObjectPositionClass(posInput ? posInput.value : "center");
+      img.className = `w-full h-full object-cover ${posClass}`;
+      img.onerror = () => box.classList.add("hidden");
+      img.onload = () => box.classList.remove("hidden");
+      img.src = val;
+      box.classList.remove("hidden");
+    }
+
+    function clearBannerInput(kind) {
+      const urlInput = document.getElementById(kind === "artist" ? "artistBannerInput" : "albumBannerInput");
+      const fileInput = document.getElementById(kind === "artist" ? "artistBannerFileInput" : "albumBannerFileInput");
+      if (urlInput) urlInput.value = "";
+      if (fileInput) fileInput.value = "";
+      setBannerPosition(kind, "center");
+      updateBannerPreview(kind);
+    }
+
+    function handleBannerFileSelect(event, kind) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(loadEvent) {
+        const dataUrl = loadEvent.target && loadEvent.target.result;
+        if (!dataUrl || typeof dataUrl !== "string") {
+          showNotification(t("notifBannerReadError"), "error");
+          return;
+        }
+
+        const applyBannerUrl = (finalUrl) => {
+          const inp = document.getElementById(kind === "artist" ? "artistBannerInput" : "albumBannerInput");
+          if (inp) inp.value = finalUrl;
+          updateBannerPreview(kind);
+          showNotification(t("notifBannerLoaded"), "success");
+        };
+
+        if (file.type === "image/gif" || file.type === "image/svg+xml") {
+          applyBannerUrl(dataUrl);
+          return;
+        }
+
+        const tempImg = new Image();
+        tempImg.onload = function() {
+          const maxW = 1600;
+          const maxH = 900;
+          let targetW = tempImg.naturalWidth || 1600;
+          let targetH = tempImg.naturalHeight || 900;
+          const scale = Math.min(1, maxW / targetW, maxH / targetH);
+          targetW = Math.max(1, Math.round(targetW * scale));
+          targetH = Math.max(1, Math.round(targetH * scale));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            applyBannerUrl(dataUrl);
+            return;
+          }
+          ctx.drawImage(tempImg, 0, 0, targetW, targetH);
+          const compressed = canvas.toDataURL("image/jpeg", 0.86);
+          applyBannerUrl(compressed.length < dataUrl.length ? compressed : dataUrl);
+        };
+        tempImg.onerror = function() {
+          applyBannerUrl(dataUrl);
+        };
+        tempImg.src = dataUrl;
+      };
+      reader.onerror = function() {
+        showNotification(t("notifBannerReadError"), "error");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function openArtistModal(artistId = null, focusBanner = false) {
       document.getElementById("artistEditId").value = artistId || "";
+      const bannerFile = document.getElementById("artistBannerFileInput");
+      if (bannerFile) bannerFile.value = "";
       if (artistId) {
         const art = artists.find(a => a.id === artistId);
         document.getElementById("artistModalHeader").textContent = t("editArtistHeader");
         document.getElementById("artistNameInput").value = art ? art.name : "";
         document.getElementById("artistImageInput").value = art ? art.image : "";
+        document.getElementById("artistBannerInput").value = (art && art.banner) ? art.banner : "";
+        setBannerPosition("artist", (art && art.bannerPosition) ? art.bannerPosition : "center");
       } else {
         document.getElementById("artistModalHeader").textContent = t("addArtistHeader");
         document.getElementById("artistNameInput").value = "";
         document.getElementById("artistImageInput").value = "";
+        document.getElementById("artistBannerInput").value = "";
+        setBannerPosition("artist", "center");
       }
       openModal("artistModal");
+      if (focusBanner) {
+        setTimeout(() => document.getElementById("artistBannerInput")?.focus(), 80);
+      }
     }
 
     /* Unlimited Album Tags Editor inside #albumModal */
@@ -7741,13 +8072,15 @@
       renderAlbumModalTagSuggestions();
     }
 
-    function openAlbumModal(albumId = null) {
+    function openAlbumModal(albumId = null, focusBanner = false) {
       document.getElementById("albumEditId").value = albumId || "";
       const select = document.getElementById("albumArtistSelect");
       select.innerHTML = artists.map(a => `<option value="${escapeHtml(a.id)}" ${a.id === currentArtistId ? "selected" : ""}>${escapeHtml(a.name)}</option>`).join("");
 
       const tagInput = document.getElementById("albumTagInput");
       if (tagInput) tagInput.value = "";
+      const bannerFile = document.getElementById("albumBannerFileInput");
+      if (bannerFile) bannerFile.value = "";
 
       if (albumId) {
         const alb = albums.find(a => a.id === albumId);
@@ -7755,6 +8088,8 @@
         document.getElementById("albumTitleInput").value = alb ? alb.title : "";
         document.getElementById("albumYearInput").value = alb ? alb.year : "";
         document.getElementById("albumCoverInput").value = alb ? alb.cover : "";
+        document.getElementById("albumBannerInput").value = (alb && alb.banner) ? alb.banner : "";
+        setBannerPosition("album", (alb && alb.bannerPosition) ? alb.bannerPosition : "center");
         const ratingInp = document.getElementById("albumAuthorRatingInput");
         if (ratingInp) ratingInp.value = (alb && alb.authorRating) ? alb.authorRating : "";
         if (alb) select.value = alb.artistId;
@@ -7764,6 +8099,8 @@
         document.getElementById("albumTitleInput").value = "";
         document.getElementById("albumYearInput").value = new Date().getFullYear();
         document.getElementById("albumCoverInput").value = "";
+        document.getElementById("albumBannerInput").value = "";
+        setBannerPosition("album", "center");
         const ratingInpEmpty = document.getElementById("albumAuthorRatingInput");
         if (ratingInpEmpty) ratingInpEmpty.value = "";
         albumModalTags = [];
@@ -7772,6 +8109,9 @@
       renderAlbumModalTags();
       renderAlbumModalTagSuggestions();
       openModal("albumModal");
+      if (focusBanner) {
+        setTimeout(() => document.getElementById("albumBannerInput")?.focus(), 80);
+      }
     }
 
     function openTrackModal(trackIndex = -1) {
@@ -7805,6 +8145,8 @@
       const id = document.getElementById("artistEditId").value;
       const name = document.getElementById("artistNameInput").value.trim();
       const image = document.getElementById("artistImageInput").value.trim();
+      const banner = document.getElementById("artistBannerInput")?.value.trim() || "";
+      const bannerPos = document.getElementById("artistBannerPositionInput")?.value || "center";
 
       if (!name) {
         showNotification(t("notifEnterArtistName"), "error");
@@ -7816,6 +8158,13 @@
         if (art) {
           art.name = name;
           art.image = image || art.image || FALLBACK_ARTIST_SVG;
+          if (banner) {
+            art.banner = banner;
+            art.bannerPosition = bannerPos;
+          } else {
+            delete art.banner;
+            delete art.bannerPosition;
+          }
         }
         showNotification(t("notifArtistUpdated"), "success");
       } else {
@@ -7824,6 +8173,10 @@
           name: name,
           image: image || FALLBACK_ARTIST_SVG
         };
+        if (banner) {
+          newArt.banner = banner;
+          newArt.bannerPosition = bannerPos;
+        }
         artists.push(newArt);
         currentShuffledArtists.unshift(newArt);
         showNotification(t("notifArtistAdded"), "success");
@@ -7867,6 +8220,8 @@
       const title = document.getElementById("albumTitleInput").value.trim();
       const year = document.getElementById("albumYearInput").value.trim();
       const cover = document.getElementById("albumCoverInput").value.trim();
+      const banner = document.getElementById("albumBannerInput")?.value.trim() || "";
+      const bannerPos = document.getElementById("albumBannerPositionInput")?.value || "center";
       const ratingRaw = document.getElementById("albumAuthorRatingInput")?.value || "";
       const ratingNum = parseFloat(String(ratingRaw).replace(",", "."));
 
@@ -7892,6 +8247,13 @@
           alb.year = year;
           alb.cover = cover || alb.cover || FALLBACK_COVER_SVG;
           alb.tags = finalTags;
+          if (banner) {
+            alb.banner = banner;
+            alb.bannerPosition = bannerPos;
+          } else {
+            delete alb.banner;
+            delete alb.bannerPosition;
+          }
           if (!isNaN(ratingNum) && ratingNum > 0) {
             alb.authorRating = Math.min(10, Math.max(1, parseFloat(ratingNum.toFixed(1))));
           } else {
@@ -7909,6 +8271,10 @@
           tags: finalTags,
           tracks: []
         };
+        if (banner) {
+          newAlb.banner = banner;
+          newAlb.bannerPosition = bannerPos;
+        }
         if (!isNaN(ratingNum) && ratingNum > 0) {
           newAlb.authorRating = Math.min(10, Math.max(1, parseFloat(ratingNum.toFixed(1))));
         }
